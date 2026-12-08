@@ -1,0 +1,18 @@
+{
+  "name": "feishu-mcp-bridge",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "agents": "^0.20.0",
+    "@modelcontextprotocol/server": "2.4.0",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "wrangler": "^4.113.0"
+  }
+}
