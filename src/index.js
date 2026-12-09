@@ -4,7 +4,7 @@ import { z } from "zod";
 import { env } from "cloudflare:workers";
 
 function createServer() {
-function createServer(env) {
+
   const server = new McpServer({
     name: "feishu-mcp-bridge",
     version: "1.0.0"
