@@ -1,7 +1,9 @@
 import { McpServer } from "@modelcontextprotocol/server";
 import { createMcpHandler } from "agents/mcp/server";
 import { z } from "zod";
+import { env } from "cloudflare:workers";
 
+function createServer() {
 function createServer(env) {
   const server = new McpServer({
     name: "feishu-mcp-bridge",
