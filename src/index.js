@@ -18,7 +18,7 @@ function createServer() {
         video_title: z.string().describe("视频标题"),
         video_url: z.string().optional().describe("视频链接"),
         original_copy: z.string().describe("原始视频文案"),
-        category: z.enum(["教知识", "晒过程", "聊观点", "讲故事", "带货"]),
+        category: z.enum(["教知识", "晒过程", "聊观点", "讲故事"]),
         script_structure: z.string().describe("脚本结构"),
         opening_hook: z.string().describe("开头钩子"),
         content_breakdown: z.string().describe("内容拆解")
