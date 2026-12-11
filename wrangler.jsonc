@@ -8,8 +8,9 @@
     "global_fetch_strictly_public"
   ],
   "workers_dev": true,
-  "previews": {},
-  "vars": {
-    "FEISHU_WORKER_URL": "https://feishu-material-bridge.1532719192.workers.dev"
+  "previews": {
+    "vars": {
+      "FEISHU_WORKER_URL": "https://feishu-material-bridge.1532719192.workers.dev"
+    }
   }
 }
