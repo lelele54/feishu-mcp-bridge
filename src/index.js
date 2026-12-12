@@ -117,6 +117,13 @@ function validateAnalysisQuality(data) {
     if (data.viral_element_analysis.evidence.length === 0) {
       errors.push("选择了主爆款元素，必须提供至少一处原文证据。");
     }
+    if (!data.viral_element_analysis.why_primary ||
+        data.viral_element_analysis.why_primary.trim().length < 80) {
+      errors.push("选择主爆款元素时，必须写清楚为什么它是主元素以及它如何发挥作用（至少80字）。");
+    }
+    if (data.viral_element_analysis.supporting_mechanisms.length === 0) {
+      errors.push("选择主爆款元素时，必须说明其他表达机制为何只是辅助；没有则说明不存在。");
+    }
     data.viral_element_analysis.evidence.forEach((quote, index) => {
       assertQuote(quote, "主爆款元素原文依据第" + (index + 1) + "处");
     });
@@ -298,8 +305,8 @@ function createServer() {
         viral_element: z.union([z.enum(VIRAL_ELEMENTS), z.null()]).describe("八大爆款元素中最多选择一个最核心主元素。若没有清晰、充分的原文证据，必须传null，不得凑选。"),
         viral_element_analysis: z.object({
           evidence: z.array(z.string()).describe("选定主元素时必须提供原文证据摘录；传null时留空数组"),
-          why_primary: z.string().min(80).describe("说明为什么它是最核心主元素，以及它如何吸引/筛选/影响目标观众"),
-          supporting_mechanisms: z.array(z.string()).min(1).describe("列出其他辅助表达机制，并解释它们为什么不是主爆款元素"),
+          why_primary: z.string().optional().describe("选择主爆款元素时必填，说明为什么它是最核心主元素，以及它如何吸引/筛选/影响目标观众"),
+          supporting_mechanisms: z.array(z.string()).describe("列出其他辅助表达机制；选择主元素时至少提供一项；没有则传空数组。"),
           no_clear_primary_reason: z.string().optional().describe("viral_element为null时必填，解释为什么没有足够依据选出主爆款元素")
         }).describe("爆款元素分析。只允许一个主元素，不将故事、情绪、产品功能等辅助机制凑成多个主元素。"),
 
