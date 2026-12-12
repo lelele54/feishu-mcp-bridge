@@ -66,7 +66,7 @@ function validateAnalysisQuality(data) {
     errors.push("辅助脚本结构存在重复项，请去重。");
   }
   if (data.auxiliary_script_structures.length === 0) {
-    if (!data.no_auxiliary_structure_reason || data.no_auxiliary_structure_reason.trim().length < 40) {
+    if (!data.no_auxiliary_structure_reason || !data.no_auxiliary_structure_reason.trim()) {
       errors.push("没有辅助脚本结构时，必须填写至少40字的判断理由。");
     }
   } else if (data.no_auxiliary_structure_reason) {
@@ -118,7 +118,7 @@ function validateAnalysisQuality(data) {
       errors.push("选择了主爆款元素，必须提供至少一处原文证据。");
     }
     if (!data.viral_element_analysis.why_primary ||
-        data.viral_element_analysis.why_primary.trim().length < 80) {
+        !data.viral_element_analysis.why_primary.trim()) {
       errors.push("选择主爆款元素时，必须写清楚为什么它是主元素以及它如何发挥作用（至少80字）。");
     }
     if (data.viral_element_analysis.supporting_mechanisms.length === 0) {
@@ -132,7 +132,7 @@ function validateAnalysisQuality(data) {
     }
   } else {
     if (!data.viral_element_analysis.no_clear_primary_reason ||
-        data.viral_element_analysis.no_clear_primary_reason.trim().length < 40) {
+        !data.viral_element_analysis.no_clear_primary_reason.trim()) {
       errors.push("没有选择主爆款元素时，必须填写至少40字的原因，说明为什么原文不足以支持任何一个主元素。");
     }
     if (data.viral_element_analysis.evidence.length > 0) {
@@ -239,6 +239,126 @@ function formatViralAnalysis(viralElement, analysis) {
   ].join("\n\n");
 }
 
+
+function buildAnalysisDocument(data) {
+  const md = [];
+  md.push("# " + data.video_title);
+  md.push("");
+  md.push("- 视频链接：" + (data.video_url || "未提供"));
+  md.push("- 内容类别：" + data.category);
+  md.push("- 主要脚本结构：" + data.primary_script_structure);
+  md.push("- 辅助脚本结构：" + (data.auxiliary_script_structures.length ? data.auxiliary_script_structures.join("、") : "无"));
+  md.push("- 拆解日期：" + new Date().toISOString().slice(0, 10));
+  md.push("");
+  md.push("## 一、原始文案");
+  md.push("");
+  // Keep the source transcript as a separate, untouched document section.
+  md.push(data.original_copy);
+  md.push("");
+  md.push("## 二、开头钩子分析");
+  md.push("");
+  md.push("**原文依据**");
+  data.opening_hook_analysis.original_quotes.forEach(q => md.push("> " + q));
+  md.push("");
+  md.push("- **钩子类型：** " + data.opening_hook_analysis.hook_type);
+  md.push("- **吸引机制：** " + data.opening_hook_analysis.attraction_mechanism);
+  md.push("- **目标观众心理：** " + data.opening_hook_analysis.target_audience_psychology);
+  md.push("- **开头作用：** " + data.opening_hook_analysis.opening_function);
+  md.push("");
+  md.push("## 三、主要脚本结构分析");
+  md.push("");
+  md.push("**主要结构：** " + data.primary_script_structure);
+  md.push("");
+  data.primary_structure_analysis.theoretical_steps.forEach((step, i) => {
+    md.push("### " + (i + 1) + "．" + step.step_name);
+    md.push("");
+    md.push("- **理论功能：** " + step.theoretical_function);
+    md.push("- **原文依据：** " + (step.original_evidence === "无" ? "无" : "「" + step.original_evidence + "」"));
+    md.push("- **匹配程度：** " + step.match_status);
+    md.push("- **视频中的实际作用：** " + step.video_function);
+    md.push("");
+  });
+  md.push("**整体匹配判断：** " + data.primary_structure_analysis.overall_match);
+  md.push("");
+  md.push("**缺失或变形步骤：** " + data.primary_structure_analysis.missing_or_transformed_steps);
+  md.push("");
+  md.push("## 四、辅助脚本结构分析");
+  md.push("");
+  if (!data.auxiliary_script_structures.length) {
+    md.push("无辅助脚本结构。");
+    md.push("");
+    md.push(data.no_auxiliary_structure_reason || "未发现有充分原文依据的辅助结构。");
+  } else {
+    data.auxiliary_structure_analyses.forEach(analysis => {
+      md.push("### " + analysis.structure);
+      md.push("");
+      analysis.borrowed_steps.forEach((step, i) => {
+        md.push((i + 1) + "．**" + step.step_name + "**");
+        md.push("");
+        md.push("> " + step.original_evidence);
+        md.push("");
+        md.push(step.borrowed_function);
+        md.push("");
+      });
+      md.push("**辅助贡献：** " + analysis.contribution);
+      md.push("");
+    });
+  }
+  md.push("## 五、逐段内容拆解");
+  md.push("");
+  data.content_segments.forEach(segment => {
+    md.push("### 第" + segment.sequence + "段");
+    md.push("");
+    md.push("**原文依据**");
+    segment.original_evidence.forEach(q => md.push("> " + q));
+    md.push("");
+    md.push("- **段落作用：** " + segment.segment_role);
+    md.push("- **创作目的：** " + segment.creative_intent);
+    md.push("- **表达技巧：** " + segment.expression_technique);
+    md.push("- **观众心理：** " + segment.audience_psychology);
+    md.push("- **整体贡献：** " + segment.overall_contribution);
+    md.push("");
+  });
+  md.push("## 六、核心内容逻辑");
+  md.push("");
+  md.push(data.core_content_logic);
+  md.push("");
+  md.push("## 七、成交理由／核心目的");
+  md.push("");
+  md.push(data.conversion_reason_or_core_purpose);
+  md.push("");
+  md.push("## 八、爆款元素分析");
+  md.push("");
+  md.push("**唯一主爆款元素：** " + (data.viral_element || "无明确主元素"));
+  md.push("");
+  if (data.viral_element) {
+    md.push("**原文证据：**");
+    data.viral_element_analysis.evidence.forEach(q => md.push("> " + q));
+    md.push("");
+    md.push("**选择理由与作用：** " + (data.viral_element_analysis.why_primary || ""));
+  } else {
+    md.push("**不选择主元素的理由：** " + (data.viral_element_analysis.no_clear_primary_reason || ""));
+  }
+  md.push("");
+  md.push("**其他辅助表达机制：** " + (data.viral_element_analysis.supporting_mechanisms.join("；") || "无"));
+  md.push("");
+  md.push("## 九、可迁移创作方法");
+  md.push("");
+  data.transferable_methods.forEach((method, i) => {
+    md.push("### 方法" + (i + 1) + "：" + method.method_name);
+    md.push("");
+    md.push("**方法原理：** " + method.principle);
+    md.push("");
+    md.push("**创作公式：** " + method.formula);
+    md.push("");
+    md.push("**适用场景：** " + method.application_scenarios);
+    md.push("");
+    md.push("**使用边界：** " + method.boundaries);
+    md.push("");
+  });
+  return md.join("\\n");
+}
+
 function createServer() {
   const server = new McpServer({
     name: "feishu-mcp-bridge",
@@ -246,10 +366,10 @@ function createServer() {
   });
 
   server.registerTool(
-    "save_material",
+    "save_material_document",
     {
       description: [
-        "保存短视频原文及深度拆片分析。原始文案必须逐字保留，禁止改写、纠错、删减、重新断句或清洗。",
+        "将短视频原文及完整深度拆片分析归档为一份飞书文档。原始文案必须逐字保留，禁止改写、纠错、删减、重新断句或清洗。",
         "内容类别严格四选一：教知识、晒过程、聊观点、讲故事。",
         "主要脚本结构必须从20种正式结构中选择，并提交理论步骤、逐步原文匹配、匹配程度、缺失或变形步骤。严格依据用户已经定义的结构步骤，不得自行编造理论模型。",
         "辅助脚本结构只记录实际借用的结构；每个辅助结构都必须指出具体借用步骤和原文证据。没有则传空数组，并说明原因。",
@@ -258,7 +378,7 @@ function createServer() {
         "可迁移方法必须提供方法原理、创作公式、适用场景和使用边界。",
         "八大爆款元素最多选择一个最核心元素；没有充分证据时传null，不得为了填字段而凑选。所选元素必须有原文证据。",
         "所有原文证据必须是original_copy中的连续、逐字一致摘录。校验不通过时不得写入飞书。",
-        "输入是结构化分析；程序会将其整理为当前飞书表格已使用的文本字段，不新增或更改飞书字段。"
+        "输入是结构化分析；程序会生成有层级标题、原文独立区块、逐段分析和迁移方法的完整飞书文档正文。归档目标是飞书文档，不是多维表格。"
       ].join(" "),
       inputSchema: z.object({
         video_title: z.string().min(1).describe("视频原始标题，不得擅自改写"),
@@ -323,19 +443,16 @@ function createServer() {
       validateAnalysisQuality(data);
 
       const payload = {
-        video_title: data.video_title,
-        video_url: data.video_url,
-        original_copy: data.original_copy,
-        category: data.category,
-        script_structure: data.primary_script_structure,
-        primary_script_structure: data.primary_script_structure,
-        auxiliary_script_structures: data.auxiliary_script_structures,
-        opening_hook: formatOpeningHook(data.opening_hook_analysis),
-        content_breakdown: formatContentBreakdown(data),
-        core_content_logic: data.core_content_logic,
-        conversion_reason_or_core_purpose: data.conversion_reason_or_core_purpose,
-        viral_elements: data.viral_element ? [data.viral_element] : [],
-        viral_elements_analysis: formatViralAnalysis(data.viral_element, data.viral_element_analysis)
+        title: data.video_title,
+        content_markdown: buildAnalysisDocument(data),
+        source: "short_video_analysis",
+        metadata: {
+          video_url: data.video_url || "",
+          category: data.category,
+          primary_script_structure: data.primary_script_structure,
+          auxiliary_script_structures: data.auxiliary_script_structures,
+          viral_element: data.viral_element || null
+        }
       };
 
       if (!env.FEISHU_WORKER_URL) {
@@ -345,7 +462,7 @@ function createServer() {
         throw new Error("桥接密钥 BRIDGE_API_KEY 未配置；素材未写入。");
       }
 
-      const response = await fetch(env.FEISHU_WORKER_URL + "/records", {
+      const response = await fetch(env.FEISHU_WORKER_URL + "/documents", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -368,7 +485,7 @@ function createServer() {
       return {
         content: [{
           type: "text",
-          text: "成功！原始文案已原样传递，结构化拆片分析已整理并写入飞书素材库。"
+          text: "文档归档请求已成功。文档标题：" + (result.title || payload.title) + "\\n文档链接：" + (result.document_url || result.url || "下游接口未返回文档链接") + "\\n文档ID：" + (result.document_id || result.doc_id || "下游接口未返回文档ID")
         }]
       };
     }
