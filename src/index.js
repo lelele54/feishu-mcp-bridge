@@ -292,7 +292,7 @@ function createServer() {
         content_segments: z.array(z.object({
           sequence: z.number().int().positive().describe("按视频实际表达顺序编号，从1开始"),
           original_evidence: z.array(evidenceSchema).min(1).describe("该段落对应的原文连续摘录，必须逐字出现在original_copy中"),
-          segment_role: z.string().trim().min(20, "第{sequence}段：段落作用至少需要20个字符").describe("段落在整条视频中的作用；用具体内容说明，不要求凑够固定长篇字数"),
+          segment_role: z.string().trim().min(20, "段落作用至少需要20个字符").describe("段落在整条视频中的作用；用具体内容说明，不要求凑够固定长篇字数"),
           creative_intent: z.string().trim().min(20, "创作目的至少需要20个字符").describe("创作者为什么在这里安排这段内容；说明具体意图"),
           expression_technique: z.string().trim().min(20, "表达技巧至少需要20个字符").describe("具体使用的叙述、对比、举例、证明、情绪或说服技巧"),
           audience_psychology: z.string().trim().min(20, "观众心理至少需要20个字符").describe("希望观众产生的认知、情绪、疑问或行动倾向"),
