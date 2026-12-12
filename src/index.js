@@ -356,7 +356,7 @@ function buildAnalysisDocument(data) {
     md.push("**使用边界：** " + method.boundaries);
     md.push("");
   });
-  return md.join("\\n");
+  return md.join("\n");
 }
 
 function createServer() {
