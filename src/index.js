@@ -52,13 +52,13 @@ function validateAnalysisQuality(data) {
 
   if (missing.length) {
     throw new Error(
-      "分析质量校验未通过，素材未写入飞书。请补全 content_breakdown：\\n- " +
-      missing.join("\\n- ")
+      "分析质量校验未通过，素材未写入飞书。请补全 content_breakdown：\n- " +
+      missing.join("\n- ")
     );
   }
 
   if (data.auxiliary_script_structures.length === 0 &&
-      !/辅助脚本结构判断依据[\\s\\S]{0,180}(无|不存在|没有)/.test(text)) {
+      !/辅助脚本结构判断依据[\s\\S]{0,180}(无|不存在|没有)/.test(text)) {
     throw new Error("分析质量校验未通过：没有辅助脚本结构时，必须明确写“无”并说明判断理由。");
   }
 
@@ -95,6 +95,7 @@ function createServer() {
       })
     },
     async (data) => {
+      validateAnalysisQuality(data);
       const { viral_element, ...material } = data;
       const response = await fetch(
         `${env.FEISHU_WORKER_URL}/records`,
