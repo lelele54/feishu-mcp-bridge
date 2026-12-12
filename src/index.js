@@ -269,24 +269,24 @@ function createServer() {
         primary_script_structure: z.enum(SCRIPT_STRUCTURES).describe("主要脚本结构，20种正式结构中单选。必须根据整条视频实际表达判断，不能仅凭带货目的选择4P法则。"),
         primary_structure_analysis: z.object({
           theoretical_steps: z.array(structureStepSchema).min(1).describe("按该结构的正式理论顺序逐步列出。每一步都要写理论功能、原文对应、匹配状态和视频实际作用；未出现的步骤原文依据填“无”。"),
-          overall_match: z.string().min(80).describe("说明整体匹配程度、结构是否完整、哪些步骤被压缩/变形/调换，以及最终判定理由"),
-          missing_or_transformed_steps: z.string().min(40).describe("明确说明缺失步骤、变形步骤或顺序调整；没有则说明没有明显缺失或变形的依据")
+          overall_match: z.string().trim().min(1, "主要结构匹配说明不能为空").describe("说明整体匹配程度、结构是否完整、哪些步骤被压缩/变形/调换，以及最终判定理由；要求内容具体，但不以固定字数作为拦截条件"),
+          missing_or_transformed_steps: z.string().trim().min(1, "缺失或变形步骤说明不能为空").describe("明确说明缺失步骤、变形步骤或顺序调整；没有则说明没有明显缺失或变形的依据")
         }).describe("主要结构的完整判断依据，不得只提交结构名称"),
 
         auxiliary_script_structures: z.array(z.enum(SCRIPT_STRUCTURES)).describe("辅助脚本结构列表。只记录确实借用的结构；没有辅助结构时传空数组。"),
         auxiliary_structure_analyses: z.array(z.object({
           structure: z.enum(SCRIPT_STRUCTURES),
           borrowed_steps: z.array(borrowedStepSchema).min(1).describe("该辅助结构在本视频中实际借用的步骤，必须逐项引用原文"),
-          contribution: z.string().min(40).describe("说明辅助结构补充了主要结构的什么功能，以及为什么它只是辅助而非主结构")
+          contribution: z.string().trim().min(1, "辅助结构贡献说明不能为空").describe("说明辅助结构补充了主要结构的什么功能，以及为什么它只是辅助而非主结构；要求具体说明，不设置固定字数门槛")
         })).describe("每个辅助结构都必须有一份对应分析；没有辅助结构时传空数组。"),
         no_auxiliary_structure_reason: z.string().optional().describe("当辅助脚本结构列表为空时必填，说明为什么没有足够依据判定辅助结构。"),
 
         opening_hook_analysis: z.object({
           original_quotes: z.array(evidenceSchema).min(1).describe("开头钩子的原文摘录，必须逐字出现在original_copy中"),
           hook_type: z.string().min(1).describe("钩子类型"),
-          attraction_mechanism: z.string().min(40).describe("它通过什么信息、冲突、情绪或悬念吸引观众"),
-          target_audience_psychology: z.string().min(40).describe("目标观众在开头可能产生的具体心理反应"),
-          opening_function: z.string().min(40).describe("开头如何为后续内容建立问题、需求或观看理由")
+          attraction_mechanism: z.string().trim().min(1, "吸引机制不能为空").describe("它通过什么信息、冲突、情绪或悬念吸引观众；要求具体说明"),
+          target_audience_psychology: z.string().trim().min(1, "目标观众心理不能为空").describe("目标观众在开头可能产生的具体心理反应；要求具体说明"),
+          opening_function: z.string().trim().min(1, "开头作用不能为空").describe("开头如何为后续内容建立问题、需求或观看理由；要求具体说明")
         }).describe("开头钩子的结构化分析"),
 
         content_segments: z.array(z.object({
@@ -299,8 +299,8 @@ function createServer() {
           overall_contribution: z.string().trim().min(1, "整体贡献不能为空").describe("说明该段如何承接前文、推动后文，并对整条视频目标作出贡献。")
         })).min(1).describe("按视频实际表达顺序逐段拆解。每个重要段落必须分别填写六个分析维度，不能把六项合并成一句空泛总结。"),
 
-        core_content_logic: z.string().min(120).describe("至少120字。解释完整内容推进/说服链路、各环节因果关系、观众认知与情绪如何变化、产品功能/事实/故事如何汇合到视频目的。禁止只写“痛点引出产品、介绍功能、促成购买”。"),
-        conversion_reason_or_core_purpose: z.string().min(80).describe("至少80字。说明视频真实核心目的、目标用户需求、购买/行动顾虑、信任建立、价值转换和行动动机；非带货视频不得强行写成交。"),
+        core_content_logic: z.string().trim().min(1, "核心内容逻辑不能为空").describe("解释完整内容推进/说服链路、各环节因果关系、观众认知与情绪如何变化、产品功能/事实/故事如何汇合到视频目的。禁止只写“痛点引出产品、介绍功能、促成购买”。不以固定字数作为拦截条件。"),
+        conversion_reason_or_core_purpose: z.string().trim().min(1, "成交理由／核心目的不能为空").describe("说明视频真实核心目的、目标用户需求、购买/行动顾虑、信任建立、价值转换和行动动机；非带货视频不得强行写成交。不以固定字数作为拦截条件。"),
 
         viral_element: z.union([z.enum(VIRAL_ELEMENTS), z.null()]).describe("八大爆款元素中最多选择一个最核心主元素。若没有清晰、充分的原文证据，必须传null，不得凑选。"),
         viral_element_analysis: z.object({
