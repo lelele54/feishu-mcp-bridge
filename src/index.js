@@ -37,6 +37,37 @@ const VIRAL_ELEMENTS = [
   "荷尔蒙"
 ];
 
+function validateAnalysisQuality(data) {
+  const requiredSections = [
+    ["主要脚本结构判断依据", "主要结构必须说明理论步骤、原文对应内容、匹配程度及缺失/变形步骤"],
+    ["辅助脚本结构判断依据", "辅助结构必须说明实际借用的步骤及其作用；没有辅助结构时，必须明确写“无”并解释原因"],
+    ["内容拆解", "必须按视频实际顺序分析原文依据、段落作用、创作目的、表达技巧、观众心理和整体贡献"],
+    ["可迁移创作方法", "必须提炼可迁移的方法、适用场景和使用边界"]
+  ];
+
+  const text = data.content_breakdown || "";
+  const missing = requiredSections
+    .filter(([heading]) => !text.includes(heading))
+    .map(([heading, rule]) => `${heading}：${rule}`);
+
+  if (missing.length) {
+    throw new Error(
+      "分析质量校验未通过，素材未写入飞书。请补全 content_breakdown：\\n- " +
+      missing.join("\\n- ")
+    );
+  }
+
+  if (data.auxiliary_script_structures.length === 0 &&
+      !/辅助脚本结构判断依据[\\s\\S]{0,180}(无|不存在|没有)/.test(text)) {
+    throw new Error("分析质量校验未通过：没有辅助脚本结构时，必须明确写“无”并说明判断理由。");
+  }
+
+  if (data.primary_script_structure === "4P法则" &&
+      !/People|Problem|Product|Promotion|人群|问题|产品|推广/i.test(text)) {
+    throw new Error("分析质量校验未通过：不能因为视频具有带货目的就默认选择4P法则，必须逐项提供原文依据。");
+  }
+}
+
 function createServer() {
   const server = new McpServer({
     name: "feishu-mcp-bridge",
@@ -46,21 +77,21 @@ function createServer() {
   server.registerTool(
     "save_material",
     {
-      description: "将短视频原始文案及整条视频拆片分析结果保存到飞书素材库。必须严格按照用户提供的20种脚本结构完整步骤分析视频；原始文案必须原样传入，不得改写。每条视频必须根据实际内容从八大爆款元素中判断且只选一个主元素，不得留空或多选，并在爆款元素分析说明中给出视频内容依据。",
+      description: "保存短视频原文及深度拆片分析。禁止只输出“推荐型/揭秘型”等标签。必须先判断内容类别，再判断主要和辅助脚本结构；两者都必须解释原文证据、结构步骤、作用及匹配程度。内容拆解必须解释创作目的、表达技巧、观众心理和整体贡献，并提炼可迁移创作方法。原文必须逐字保留。带货目的不得作为默认选择4P法则的理由。爆款元素只选一个最核心元素，并用原文证明。任何质量校验失败均不得写入。",
       inputSchema: z.object({
         video_title: z.string().describe("视频标题"),
         video_url: z.string().optional().describe("视频链接"),
         original_copy: z.string().describe("原始视频文案，必须原样保留，不得改写或纠错"),
         category: z.enum(["教知识", "晒过程", "聊观点", "讲故事"]).describe("内容类别，严格四选一"),
         script_structure: z.string().optional().describe("旧字段兼容：脚本结构；优先传入主要脚本结构"),
-        primary_script_structure: z.enum(SCRIPT_STRUCTURES).optional().describe("主要脚本结构，20种正式结构中选择"),
-        auxiliary_script_structures: z.array(z.enum(SCRIPT_STRUCTURES)).optional().describe("辅助脚本结构，可多选；没有则留空数组或省略"),
-        opening_hook: z.string().describe("开头钩子"),
-        content_breakdown: z.string().describe("整条视频的内容拆解；按所选脚本结构的完整步骤逐项核对实际内容、缺失环节和衔接逻辑，不做逐句标签"),
-        core_content_logic: z.string().optional().describe("核心内容逻辑"),
-        conversion_reason_or_core_purpose: z.string().optional().describe("成交理由／核心目的"),
+        primary_script_structure: z.enum(SCRIPT_STRUCTURES).describe("必填。主要脚本结构，从20种正式结构中选择；必须根据视频实际内容判断，不得只填名称，判断依据写入content_breakdown"),
+        auxiliary_script_structures: z.array(z.enum(SCRIPT_STRUCTURES)).describe("必填。辅助脚本结构，可多选；没有则传空数组[]，并在content_breakdown明确写“无”及原因；不得遗漏或为了凑数添加"),
+        opening_hook: z.string().min(50).describe("必填且不少于50字：引用开头原文，说明钩子类型、吸引机制、目标观众心理及其对后续内容的作用"),
+        content_breakdown: z.string().min(600).describe("必填且不少于600字。必须包含以下四个明确小标题：主要脚本结构判断依据、辅助脚本结构判断依据、内容拆解、可迁移创作方法。主要结构需说明理论步骤、原文对应、匹配程度和缺失/变形步骤；辅助结构需说明借用步骤及作用，没有则明确写无及原因。内容拆解按实际顺序分析原文依据、段落作用、创作目的、表达技巧、观众心理、整体贡献；最后提炼迁移方法和适用边界。禁止只写标签或复述文案。"),
+        core_content_logic: z.string().min(120).describe("必填且不少于120字：解释完整内容推进/说服链路、各环节因果关系、观众认知情绪变化，以及功能/证据如何汇合到视频目的；禁止只写概括标签"),
+        conversion_reason_or_core_purpose: z.string().min(80).describe("必填且不少于80字：说明真实核心目的、目标用户需求、购买/行动顾虑、信任建立、价值转换和行动动机；非带货视频不得强行写成交"),
         viral_element: z.enum(VIRAL_ELEMENTS).describe("必须从八大爆款元素中选择且只选择一个最主要元素：人群、成本、头牌、奇葩猎奇、反差、怀旧、最差、荷尔蒙"),
-        viral_elements_analysis: z.string().describe("必须解释为什么选择这个主爆款元素，并引用视频中的具体内容作为判断依据")
+        viral_elements_analysis: z.string().min(120).describe("必填且不少于120字：引用具体原文证据，解释为什么它是唯一主爆款元素、如何发挥作用，以及其他表达机制为何只是辅助而非主元素")
       })
     },
     async (data) => {
