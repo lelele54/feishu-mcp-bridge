@@ -58,7 +58,7 @@ function validateAnalysisQuality(data) {
   }
 
   if (data.auxiliary_script_structures.length === 0 &&
-      !/辅助脚本结构判断依据[\s\\S]{0,180}(无|不存在|没有)/.test(text)) {
+      !/辅助脚本结构判断依据[\s\S]{0,180}(无|不存在|没有)/.test(text)) {
     throw new Error("分析质量校验未通过：没有辅助脚本结构时，必须明确写“无”并说明判断理由。");
   }
 
