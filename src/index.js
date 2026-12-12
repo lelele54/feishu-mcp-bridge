@@ -292,11 +292,11 @@ function createServer() {
         content_segments: z.array(z.object({
           sequence: z.number().int().positive().describe("按视频实际表达顺序编号，从1开始"),
           original_evidence: z.array(evidenceSchema).min(1).describe("该段落对应的原文连续摘录，必须逐字出现在original_copy中"),
-          segment_role: z.string().trim().min(20, "段落作用至少需要20个字符").describe("段落在整条视频中的作用；用具体内容说明，不要求凑够固定长篇字数"),
-          creative_intent: z.string().trim().min(20, "创作目的至少需要20个字符").describe("创作者为什么在这里安排这段内容；说明具体意图"),
-          expression_technique: z.string().trim().min(20, "表达技巧至少需要20个字符").describe("具体使用的叙述、对比、举例、证明、情绪或说服技巧"),
-          audience_psychology: z.string().trim().min(20, "观众心理至少需要20个字符").describe("希望观众产生的认知、情绪、疑问或行动倾向"),
-          overall_contribution: z.string().trim().min(20, "整体贡献至少需要20个字符").describe("该段如何承接前文、推动后文，并对整条视频目标作出贡献")
+          segment_role: z.string().trim().min(1, "段落作用不能为空").describe("段落在整条视频中的作用；用完整、具体的句子说明，不要只写标签或套话。"),
+          creative_intent: z.string().trim().min(1, "创作目的不能为空").describe("创作者为什么在这里安排这段内容；说明具体意图及其针对的观众需求。"),
+          expression_technique: z.string().trim().min(1, "表达技巧不能为空").describe("具体指出使用的叙述、对比、举例、证明、情绪或说服技巧，并说明如何呈现。"),
+          audience_psychology: z.string().trim().min(1, "观众心理不能为空").describe("说明观众在这一段可能产生的认知、情绪、疑问或行动倾向，避免泛泛而谈。"),
+          overall_contribution: z.string().trim().min(1, "整体贡献不能为空").describe("说明该段如何承接前文、推动后文，并对整条视频目标作出贡献。")
         })).min(1).describe("按视频实际表达顺序逐段拆解。每个重要段落必须分别填写六个分析维度，不能把六项合并成一句空泛总结。"),
 
         core_content_logic: z.string().min(120).describe("至少120字。解释完整内容推进/说服链路、各环节因果关系、观众认知与情绪如何变化、产品功能/事实/故事如何汇合到视频目的。禁止只写“痛点引出产品、介绍功能、促成购买”。"),
@@ -312,10 +312,10 @@ function createServer() {
 
         transferable_methods: z.array(z.object({
           method_name: z.string().min(1).describe("可迁移方法名称"),
-          principle: z.string().trim().min(30, "迁移方法原理至少需要30个字符").describe("方法背后的创作原理；说明为什么有效"),
-          formula: z.string().trim().min(12, "迁移方法公式至少需要12个字符").describe("可执行的创作公式或操作步骤"),
-          application_scenarios: z.string().trim().min(15, "迁移方法适用场景至少需要15个字符").describe("适用的产品、行业或内容场景"),
-          boundaries: z.string().trim().min(15, "迁移方法使用边界至少需要15个字符").describe("使用条件、不可照搬之处及可能失效的边界")
+          principle: z.string().trim().min(1, "迁移方法原理不能为空").describe("说明方法背后的创作原理及其有效原因；用具体完整的表达，不能只写方法名称。"),
+          formula: z.string().trim().min(1, "迁移方法公式不能为空").describe("给出可执行的创作公式或操作步骤，确保换一个产品或主题也能照此操作。"),
+          application_scenarios: z.string().trim().min(1, "迁移方法适用场景不能为空").describe("说明适用的产品、行业或内容场景，并指出适用原因。"),
+          boundaries: z.string().trim().min(1, "迁移方法使用边界不能为空").describe("说明使用条件、不可照搬之处及可能失效的边界，避免把方法机械套用。")
         })).min(1).describe("提炼能迁移到其他产品和行业的方法，不得只是复述原视频内容。")
       })
     },
